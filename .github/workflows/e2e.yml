@@ -40,7 +40,7 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            adb install path/to/owncloud.apk
+            adb install app/owncloud.apk
             export OWNCLOUD_PASSWORD=${{ secrets.OWNCLOUD_PASSWORD }} && npm run test:e2e && cat .e2e/summary.md
 
       - name: Upload the report
