@@ -1,7 +1,7 @@
 import { test } from '@e2e-dev/mobile';
 import { expect, credentials } from 'e2e';
 
-const SERVER_URL = 'https://demo.owncloud.com';
+const SERVER_URL = 'https://46.62.237.60:9200';
 
 test.describe('login', () => {
   test.beforeEach(async ({ app }) => {
@@ -16,11 +16,16 @@ test.describe('login', () => {
     await screen.getByTestId('hostUrlInput').fill(SERVER_URL);
     await screen.getByTestId('embeddedCheckServerButton').tap();
 
-    // Enter credentials
+    // Accept certificate dialog if shown (ownCloud app may prompt on first connect)
+    await screen.getByRole('button', 'YES').waitFor({ timeout: 8_000 }).then(
+      async () => { await screen.getByRole('button', 'YES').tap(); },
+      () => {},
+    );
+
     await screen.getByTestId('account_username').fill(user1.username);
     await screen.getByTestId('account_password').fill(user1.password);
     await screen.getByTestId('loginButton').tap();
 
-    await expect(screen.getByText('No files in here')).toBeVisible({ timeout: 15_000 });
+    await expect(screen.getByRole('tab', 'Personal')).toBeVisible({ timeout: 15_000 });
   });
 });

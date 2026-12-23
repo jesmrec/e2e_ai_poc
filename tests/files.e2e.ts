@@ -3,7 +3,7 @@ import { expect, credentials } from 'e2e';
 import { randomUUID } from 'node:crypto';
 import https from 'node:https';
 
-const SERVER = 'https://demo.owncloud.com';
+const SERVER = 'https://46.62.237.60:9200';
 const WEBDAV_BASE = `${SERVER}/remote.php/webdav`;
 const USERNAME = 'Einstein';
 
@@ -64,15 +64,22 @@ filesTest.describe('files', () => {
     const einstein = credentials.user('einstein');
     await screen.getByTestId('hostUrlInput').fill(SERVER);
     await screen.getByTestId('embeddedCheckServerButton').tap();
+
+    // Accept certificate dialog if shown (ownCloud app may prompt on first connect)
+    await screen.getByRole('button', 'YES').waitFor({ timeout: 8_000 }).then(
+      async () => { await screen.getByRole('button', 'YES').tap(); },
+      () => {},
+    );
+
     await screen.getByTestId('account_username').fill(einstein.username);
     await screen.getByTestId('account_password').fill(einstein.password);
     await screen.getByTestId('loginButton').tap();
 
-    await screen.getByText('No files in here').waitFor({ timeout: 15_000 });
+    await screen.getByRole('tab', 'Personal').waitFor({ timeout: 15_000 });
   });
 
   filesTest('is logged in and shows the files screen', async ({ screen }) => {
-    await expect(screen.getByText('No files in here')).toBeVisible();
+    await expect(screen.getByRole('tab', 'Personal')).toBeVisible();
   });
 
   filesTest('shows a file uploaded to the backend', async ({ app, screen, uploadedFile }) => {
