@@ -34,6 +34,8 @@ jobs:
       - name: Boot Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
+          OWNCLOUD_SERVER: ${{ secrets.OWNCLOUD_SERVER }}
+          OWNCLOUD_USERNAME: ${{ secrets.OWNCLOUD_USERNAME }}
           OWNCLOUD_PASSWORD: ${{ secrets.OWNCLOUD_PASSWORD }}
         with:
           api-level: 34

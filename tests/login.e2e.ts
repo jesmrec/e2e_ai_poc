@@ -1,7 +1,8 @@
 import { test } from '@e2e-dev/mobile';
 import { expect, credentials } from 'e2e';
+import { SERVER } from './env.ts';
 
-const SERVER_URL = 'https://46.62.237.60:9200';
+const SERVER_URL = SERVER;
 
 test.describe('login', () => {
   test.beforeEach(async ({ app }) => {
@@ -10,7 +11,7 @@ test.describe('login', () => {
   });
 
   test('logs in with valid credentials', async ({ screen }) => {
-    const user1 = credentials.user('einstein');
+    const user1 = credentials.user('user1');
 
     // Enter server URL and trigger server check
     await screen.getByTestId('hostUrlInput').fill(SERVER_URL);

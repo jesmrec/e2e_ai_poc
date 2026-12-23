@@ -3,10 +3,9 @@ import { expect, credentials } from 'e2e';
 import { execSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import https from 'node:https';
+import { SERVER, USERNAME } from './env.ts';
 
-const SERVER = 'https://46.62.237.60:9200';
 const WEBDAV_BASE = `${SERVER}/remote.php/webdav`;
-const USERNAME = 'Einstein';
 
 function webdavRequest(method: string, filename: string, body?: Buffer): Promise<number> {
   const auth = Buffer.from(`${USERNAME}:${process.env.OWNCLOUD_PASSWORD}`).toString('base64');
@@ -89,7 +88,7 @@ filesTest.describe('files', () => {
     await app.clearState();
     await app.open();
 
-    const einstein = credentials.user('einstein');
+    const user1 = credentials.user('user1');
     await screen.getByTestId('hostUrlInput').fill(SERVER);
     await screen.getByTestId('embeddedCheckServerButton').tap();
 
@@ -99,8 +98,8 @@ filesTest.describe('files', () => {
       () => {},
     );
 
-    await screen.getByTestId('account_username').fill(einstein.username);
-    await screen.getByTestId('account_password').fill(einstein.password);
+    await screen.getByTestId('account_username').fill(user1.username);
+    await screen.getByTestId('account_password').fill(user1.password);
     await screen.getByTestId('loginButton').tap();
 
     await screen.getByRole('tab', 'Personal').waitFor({ timeout: 15_000 });
