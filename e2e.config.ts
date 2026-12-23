@@ -8,7 +8,7 @@ export default {
   credentials: {
     einstein: {
       username: 'Einstein',
-      password: process.env.OWNCLOUD_PASSWORD ?? 'changeme',
+      password: process.env.OWNCLOUD_PASSWORD ?? 'relativity',
     },
   },
 } satisfies E2EConfig;

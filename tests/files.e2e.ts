@@ -1,5 +1,6 @@
 import { test } from '@e2e-dev/mobile';
 import { expect, credentials } from 'e2e';
+import { execSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import https from 'node:https';
 
@@ -86,6 +87,21 @@ filesTest.describe('files', () => {
     await app.restart();
 
     await expect(screen.getByText(uploadedFile)).toBeVisible({ timeout: 15_000 });
+  });
+
+  filesTest('opens a file from the list and shows its content', async ({ app, screen, uploadedFile }) => {
+    await app.restart();
+
+    await screen.getByText(uploadedFile).waitFor({ timeout: 15_000 });
+    await screen.getByText(uploadedFile).tap();
+
+    await expect(screen.getByText('poc content')).toBeVisible({ timeout: 15_000 });
+
+    const devicePath = execSync(
+      `adb shell find /sdcard/Download/owncloud -name "${uploadedFile}" 2>/dev/null`,
+      { encoding: 'utf8' },
+    ).trim();
+    expect(devicePath).toContain(uploadedFile);
   });
 
   filesTest('creates a folder and shows it in the list', async ({ app, screen, folderName }) => {
