@@ -32,6 +32,33 @@ function webdavRequest(method: string, filename: string, body?: Buffer): Promise
   });
 }
 
+function ocsRequest(path: string): Promise<any> {
+  const auth = Buffer.from(`${USERNAME}:${process.env.OWNCLOUD_PASSWORD}`).toString('base64');
+  const serverUrl = new URL(SERVER);
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: serverUrl.hostname,
+        port: Number(serverUrl.port) || 443,
+        path,
+        method: 'GET',
+        headers: { Authorization: `Basic ${auth}`, 'OCS-APIRequest': 'true' },
+        rejectUnauthorized: false,
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (chunk: string) => { data += chunk; });
+        res.on('end', () => {
+          try { resolve(JSON.parse(data)); }
+          catch (e) { reject(new Error(`Failed to parse OCS response: ${data}`)); }
+        });
+      },
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 const filesTest = test.extend<{ uploadedFile: string; folderName: string }>({
   uploadedFile: async ({}, use) => {
     const filename = `poc-${randomUUID()}.txt`;
@@ -102,6 +129,35 @@ filesTest.describe('files', () => {
       { encoding: 'utf8' },
     ).trim();
     expect(devicePath).toContain(uploadedFile);
+  });
+
+  filesTest('shares a file with another user and shows the share locally and in the backend', async ({ app, screen, uploadedFile }) => {
+    await app.restart();
+
+    await screen.getByText(uploadedFile).waitFor({ timeout: 15_000 });
+    await screen.getByRole('image', `${uploadedFile} operations`).tap();
+    await screen.getByLabel('Share').tap();
+    await screen.getByRole('button', 'Add share').tap();
+    await screen.getByRole('textbox', 'Search users and groups').fill('admin');
+    await screen.getByLabel('User Admin').waitFor({ timeout: 10_000 });
+    await screen.getByLabel('User Admin').tap();
+    await screen.getByLabel('Can view').tap();
+    await screen.getByRole('button', 'Create share').tap();
+
+    // Local: share appears in the Share screen
+    await expect(screen.getByTestId('com.owncloud.android:id/member_name')).toBeVisible({ timeout: 10_000 });
+    await expect(screen.getByTestId('com.owncloud.android:id/member_role')).toHaveText('Can view');
+
+    // Local: share icon visible on the file item in the files list
+    await app.back();
+    await expect(screen.getByTestId('com.owncloud.android:id/shared_via_users_icon')).toBeVisible();
+
+    // Backend: OCS API confirms the share with admin exists
+    const ocsData = await ocsRequest(
+      `/ocs/v2.php/apps/files_sharing/api/v1/shares?path=/${encodeURIComponent(uploadedFile)}&format=json`,
+    );
+    const shares: any[] = ocsData.ocs.data;
+    expect(shares.some((s: any) => s.share_with === 'admin')).toBe(true);
   });
 
   filesTest('creates a folder and shows it in the list', async ({ app, screen, folderName }) => {
