@@ -1,7 +1,7 @@
 import { test } from '@e2e-dev/mobile';
 import { expect, credentials } from 'e2e';
 
-const SERVER_URL = 'https://192.168.1.44:9200';
+const SERVER_URL = 'https://demo.owncloud.com';
 
 test.describe('login', () => {
   test.beforeEach(async ({ app }) => {
@@ -15,9 +15,6 @@ test.describe('login', () => {
     // Enter server URL and trigger server check
     await screen.getByTestId('hostUrlInput').fill(SERVER_URL);
     await screen.getByTestId('embeddedCheckServerButton').tap();
-
-    // Accept untrusted certificate
-    await screen.getByRole('button', 'YES').tap();
 
     // Enter credentials
     await screen.getByTestId('account_username').fill(user1.username);

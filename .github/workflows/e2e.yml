@@ -33,6 +33,8 @@ jobs:
 
       - name: Boot Android emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          OWNCLOUD_PASSWORD: ${{ secrets.OWNCLOUD_PASSWORD }}
         with:
           api-level: 34
           arch: x86_64
@@ -41,7 +43,9 @@ jobs:
           disable-animations: true
           script: |
             adb install app/owncloud.apk
-            export OWNCLOUD_PASSWORD=${{ secrets.OWNCLOUD_PASSWORD }} && npm run test:e2e && cat .e2e/summary.md
+            adb shell pm list packages | grep com.owncloud.android
+            sleep 10
+            npm run test:e2e && cat .e2e/summary.md
 
       - name: Upload the report
         if: ${{ !cancelled() }}

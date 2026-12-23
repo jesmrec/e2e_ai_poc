@@ -3,7 +3,7 @@ import { expect, credentials } from 'e2e';
 import { randomUUID } from 'node:crypto';
 import https from 'node:https';
 
-const SERVER = 'https://192.168.1.44:9200';
+const SERVER = 'https://demo.owncloud.com';
 const WEBDAV_BASE = `${SERVER}/remote.php/webdav`;
 const USERNAME = 'Einstein';
 
@@ -64,7 +64,6 @@ filesTest.describe('files', () => {
     const einstein = credentials.user('einstein');
     await screen.getByTestId('hostUrlInput').fill(SERVER);
     await screen.getByTestId('embeddedCheckServerButton').tap();
-    await screen.getByRole('button', 'YES').tap();
     await screen.getByTestId('account_username').fill(einstein.username);
     await screen.getByTestId('account_password').fill(einstein.password);
     await screen.getByTestId('loginButton').tap();
